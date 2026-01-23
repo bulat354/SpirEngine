@@ -17,7 +17,7 @@ internal class MeshObjectsCollection
     {
         WorldToObject = value.GameObject.Transform.WorldToObjectMatrix,
         ObjectToWorld = value.GameObject.Transform.ObjectToWorldMatrix,
-        MeshIndex = (uint)ctx.Meshes.IndexOf(value.Mesh.InstanceId),
+        MeshIndex = ctx.Meshes.GetMeshOffset(value.Mesh),
     };
 }
 
@@ -27,6 +27,7 @@ internal struct MeshObjectStruct
     public Matrix4x4 WorldToObject;
     public Matrix4x4 ObjectToWorld;
     public uint MeshIndex;
+    public Vector3 _pad0;
 }
 
 internal class MeshObjectsContext(MeshesCollection meshes)
