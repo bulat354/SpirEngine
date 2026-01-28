@@ -20,24 +20,24 @@ internal static class BinaryStreamExtensions
             r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(),
             r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
 
-    public static void WriteGuid(this BinaryWriter w, Guid guid)
+    public static void Write(this BinaryWriter w, Guid guid)
     {
         w.Write(guid.ToByteArray());
     }
-    public static void WriteVector2(this BinaryWriter bw, Vector2 v)
+    public static void Write(this BinaryWriter bw, Vector2 v)
     {
         bw.Write(v.X); bw.Write(v.Y);
     }
-    public static void WriteVector3(this BinaryWriter bw, Vector3 v)
+    public static void Write(this BinaryWriter bw, Vector3 v)
     {
         bw.Write(v.X); bw.Write(v.Y); bw.Write(v.Z);
     }
-    public static void WriteVector4(this BinaryWriter bw, Vector4 v)
+    public static void Write(this BinaryWriter bw, Vector4 v)
     {
         bw.Write(v.X); bw.Write(v.Y); bw.Write(v.Z); bw.Write(v.W);
     }
 
-    public static void WriteMatrix4x4(this BinaryWriter bw, Matrix4x4 v)
+    public static void Write(this BinaryWriter bw, Matrix4x4 v)
     {
         bw.Write(v.M11); bw.Write(v.M12); bw.Write(v.M13); bw.Write(v.M14);
         bw.Write(v.M21); bw.Write(v.M22); bw.Write(v.M23); bw.Write(v.M24);

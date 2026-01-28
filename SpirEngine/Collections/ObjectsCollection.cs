@@ -4,44 +4,37 @@ using Veldrid;
 
 namespace SpirEngine.Collections;
 
-internal abstract class ObjectsCollection<T, TStruct, TContext> : ObjectsCollectionBase<T>, IDisposable
+internal abstract class ObjectsCollection<T, TStruct> : ObjectsCollectionBase<T>, IDisposable
     where T : class, IInstantiated
     where TStruct : unmanaged
 {
     private readonly uint _structSize;
     private readonly GraphicsDevice _device;
 
-    private int _prevCount;
-
     public DeviceBuffer Buffer { get; private set; }
-    public DeviceBuffer CountBuffer { get; private set; }
+    public ResourceLayout ResourceLayout { get; private set; }
+    public ResourceSet ResourceSet { get; private set; }
+    public uint BufferSize => (uint)Count;
 
-    public ObjectsCollection(GraphicsDevice device, int initialCapacity = 256)
+    public ObjectsCollection(GraphicsDevice device, string layoutName, int initialCapacity = 256)
         : base(initialCapacity)
     {
         _device = device;
         _structSize = (uint)Marshal.SizeOf(typeof(TStruct));
-        _prevCount = 0;
 
-        CountBuffer = _device.CreateBuffer(sizeof(int), BufferUsage.UniformBuffer | BufferUsage.Dynamic);
+        ResourceLayout = _device.CreateResourceLayout(new ResourceLayoutElementDescription(layoutName, ResourceKind.StructuredBufferReadOnly, ShaderStages.Fragment));
         CreateBuffer(initialCapacity);
     }
 
     public bool IsDisposed { get; private set; }
 
-    protected abstract TStruct ConvertToStruct(T value, TContext ctx);
+    protected abstract TStruct ConvertToStruct(T value);
 
-    public void Sync(TContext ctx)
+    public void Sync()
     {
         ObjectDisposedException.ThrowIf(IsDisposed, this);
 
-        if (_prevCount != Count)
-        {
-            _device.UpdateBuffer(CountBuffer, 0, Count);
-            _prevCount = Count;
-        }
-
-        if (_dirtyIds.Count == 0 || _dirtyFromIndex > Count) return;
+        if (_dirtyIds.Count == 0 || _dirtyFromIndex >= Count) return;
 
         var bufferSize = Count * _structSize;
         if (bufferSize > Buffer.SizeInBytes) CreateBuffer(Count);
@@ -51,22 +44,26 @@ internal abstract class ObjectsCollection<T, TStruct, TContext> : ObjectsCollect
             var obj = _objects[i];
             if (_dirtyFromIndex > i && !_dirtyIds.Contains(obj.InstanceId)) continue;
 
-            _device.UpdateBuffer(Buffer, (uint)i * _structSize, ConvertToStruct(obj, ctx));
+            _device.UpdateBuffer(Buffer, (uint)i * _structSize, ConvertToStruct(obj));
         }
+        _dirtyFromIndex = Count;
     }
 
     private void CreateBuffer(int count)
     {
+        ResourceSet?.Dispose();
         Buffer?.Dispose();
         Buffer = _device.CreateBuffer((uint)count * _structSize, BufferUsage.StructuredBufferReadOnly | BufferUsage.Dynamic, _structSize, true);
+        ResourceSet = _device.CreateResourceSet(ResourceLayout, Buffer);
     }
 
-    public void Dispose()
+    public virtual void Dispose()
     {
         if (IsDisposed) return;
         IsDisposed = true;
 
+        ResourceSet?.Dispose();
         Buffer?.Dispose();
-        CountBuffer?.Dispose();
+        ResourceLayout?.Dispose();
     }
 }

@@ -1,12 +1,18 @@
-﻿using SpirEngine.Components;
-using System.Numerics;
+﻿using System.Numerics;
 
 namespace SpirEngine;
 
-public sealed class Transform(GameObject gameObject) : Component(gameObject)
+public sealed class Transform
 {
     private Transform? _parent;
     private readonly List<Transform> _children = [];
+
+    public readonly GameObject GameObject;
+
+    public Transform(GameObject gameObject)
+    {
+        GameObject = gameObject;
+    }
 
     public Vector3 Position = Vector3.Zero;
     public Quaternion Rotation = Quaternion.Identity;
@@ -79,5 +85,6 @@ public sealed class Transform(GameObject gameObject) : Component(gameObject)
     }
     public void RemoveChild(Transform child) => child.RemoveParent();
 
-    public IReadOnlyList<Transform> Children => _children;
+    public GameObject? Parent => _parent?.GameObject;
+    public IEnumerable<GameObject> Children => _children.Select(x => x.GameObject);
 }

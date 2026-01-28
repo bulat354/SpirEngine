@@ -19,7 +19,7 @@ public interface IOnStart
 }
 
 /// <summary>
-/// Executes every frame
+/// Executes every frame (uses Parallel.For, so try not to touch other objects)
 /// </summary>
 public interface IOnUpdate
 {
@@ -52,4 +52,32 @@ public interface IOnDisable
 {
     /// <summary><inheritdoc cref="IOnDisable"/></summary>
     void OnDisable();
+}
+
+public static class LyfecycleHelper
+{
+    public static void OnCreate(this object obj)
+    {
+        if (obj is IOnCreate x) x.OnCreate();
+    }
+    public static void OnStart(this object obj)
+    {
+        if (obj is IOnStart x) x.OnStart();
+    }
+    public static void OnUpdate(this object obj)
+    {
+        if (obj is IOnUpdate x) x.OnUpdate();
+    }
+    public static void OnDestroy(this object obj)
+    {
+        if (obj is IOnDestroy x) x.OnDestroy();
+    }
+    public static void OnEnable(this object obj)
+    {
+        if (obj is IOnEnable x) x.OnEnable();
+    }
+    public static void OnDisable(this object obj)
+    {
+        if (obj is IOnDisable x) x.OnDisable();
+    }
 }

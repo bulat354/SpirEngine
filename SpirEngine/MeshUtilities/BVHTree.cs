@@ -25,7 +25,7 @@ internal struct BVHTreeNode
     /// <summary>
     /// Index of left child (right child = left + 1) or index of first vertex
     /// </summary>
-    public uint LeftChild;
+    public int LeftChild;
 
     /// <summary>
     /// Max of bounding box
@@ -38,7 +38,7 @@ internal struct BVHTreeNode
 
     public BVHTreeNode() { }
 
-    public BVHTreeNode(BVHTreeNode node, uint childrenOffset, uint indexOffset)
+    public BVHTreeNode(BVHTreeNode node, int childrenOffset, int indexOffset)
     {
         Min = node.Min;
         Max = node.Max;

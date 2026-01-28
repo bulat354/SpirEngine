@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using SpirEngine.Scene;
+using System.Numerics;
 using Veldrid;
 using Veldrid.Sdl2;
 using Veldrid.SPIRV;
@@ -8,6 +9,7 @@ namespace SpirEngine;
 
 internal class Program
 {
+    private static Sdl2Window _window;
     private static GraphicsDevice _graphicsDevice;
     private static CommandList _commandList;
     private static Shader[] _shaders;
@@ -64,6 +66,9 @@ internal class Program
             "main");
         _shaders = factory.CreateFromSpirv(vertexShaderDesc, fragmentShaderDesc);
 
+        // Initializing scene manager
+        SceneManager.Initialize(_graphicsDevice, SceneData.GetDefaultScene());
+
         // Create pipeline
         GraphicsPipelineDescription pipelineDescription = new GraphicsPipelineDescription();
 
@@ -84,7 +89,7 @@ internal class Program
             depthClipEnabled: true,
             scissorTestEnabled: false);
         pipelineDescription.PrimitiveTopology = PrimitiveTopology.TriangleStrip;
-        pipelineDescription.ResourceLayouts = System.Array.Empty<ResourceLayout>();
+        pipelineDescription.ResourceLayouts = SceneManager.GetLayouts();
         pipelineDescription.ShaderSet = new ShaderSetDescription(
             vertexLayouts: [vertexLayout],
             shaders: _shaders);
@@ -99,7 +104,7 @@ internal class Program
 
     private static void Update()
     {
-
+        SceneManager.OnUpdate(_window.Bounds.Height / _window.Bounds.Width);
     }
 
     private static void Draw()
@@ -108,6 +113,9 @@ internal class Program
         _commandList.SetVertexBuffer(0, _vertexBuffer);
         _commandList.SetIndexBuffer(_indexBuffer, IndexFormat.UInt16);
         _commandList.SetPipeline(_pipeline);
+
+        SceneManager.OnDraw();
+
         _commandList.DrawIndexed(
             indexCount: 4,
             instanceCount: 1,
@@ -126,20 +134,20 @@ internal class Program
             WindowHeight = 540,
             WindowTitle = "Veldrid Tutorial"
         };
-        Sdl2Window window = VeldridStartup.CreateWindow(ref windowCI);
+        _window = VeldridStartup.CreateWindow(ref windowCI);
 
         GraphicsDeviceOptions options = new GraphicsDeviceOptions
         {
             PreferStandardClipSpaceYDirection = true,
             PreferDepthRangeZeroToOne = true
         };
-        _graphicsDevice = VeldridStartup.CreateGraphicsDevice(window, options);
+        _graphicsDevice = VeldridStartup.CreateGraphicsDevice(_window, options);
 
         CreateResources();
         while (_running)
         {
-            var input = window.PumpEvents();
-            if (!window.Exists)
+            var input = _window.PumpEvents();
+            if (!_window.Exists)
             {
                 _running = false;
                 break;
@@ -167,6 +175,7 @@ internal class Program
 
     private static void DisposeResources()
     {
+        SceneManager.Dispose();
         _pipeline.Dispose();
         foreach (var shader in _shaders)
         {

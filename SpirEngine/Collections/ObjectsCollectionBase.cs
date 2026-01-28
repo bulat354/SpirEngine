@@ -15,23 +15,21 @@ internal abstract class ObjectsCollectionBase<T>
         _objectIndices = new Dictionary<Guid, int>(initialCapacity);
         _objects = new List<T>(initialCapacity);
         _dirtyIds = new HashSet<Guid>(initialCapacity);
-        _dirtyFromIndex = int.MaxValue;
+        _dirtyFromIndex = 0;
     }
 
     public int Count => _objects.Count;
 
-    public void MarkDirty(T value) => _dirtyIds.Add(value.InstanceId);
+    public virtual void MarkDirty(T value) => _dirtyIds.Add(value.InstanceId);
 
-    public void Add(T value)
+    public virtual void Add(T value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        if (_objectIndices.ContainsKey(value.InstanceId)) return;
 
         var index = _objects.Count;
         _objectIndices.Add(value.InstanceId, index);
         _objects.Add(value);
-        if (_dirtyFromIndex > index)
-            _dirtyIds.Add(value.InstanceId);
+        _dirtyFromIndex = int.Min(_dirtyFromIndex, index);
     }
 
     public void Remove(T value)
@@ -40,7 +38,7 @@ internal abstract class ObjectsCollectionBase<T>
         Remove(value.InstanceId);
     }
 
-    public T Remove(Guid id)
+    public virtual T Remove(Guid id)
     {
         var index = _objectIndices[id];
         var obj = _objects[index];
@@ -68,11 +66,11 @@ internal abstract class ObjectsCollectionBase<T>
         return false;
     }
 
-    public void Clear()
+    public virtual void Clear()
     {
         _objects.Clear();
         _dirtyIds.Clear();
         _objectIndices.Clear();
-        _dirtyFromIndex = int.MaxValue;
+        _dirtyFromIndex = 0;
     }
 }
