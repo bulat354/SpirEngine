@@ -1,116 +1,93 @@
-﻿using SpirEngine.Components;
-using SpirEngine.Interfaces;
-using SpirEngine.Scene;
-using SpirEngine.Utils;
+﻿using SpirEngine.Interfaces;
 
 namespace SpirEngine;
 
-public class GameObject : IInstantiated
+public sealed partial class GameObject : IDestroyable
 {
-    public readonly Transform Transform;
-    public readonly Guid InstanceId;
+    private static long _nextId = 1;
+    public readonly long Id = Interlocked.Increment(ref _nextId);
 
-    private readonly TypedCollection<Component> _components;
+    private GameObject? _parent;
+    public GameObject? Parent { get => _parent; set => SetParent(value); }
+
+    private List<GameObject> _children = new();
+    public IEnumerable<GameObject> Children => _children.AsEnumerable();
+
+    private List<Component> _components = new();
+
+    private bool _localActive = true;
+    internal bool _activeInHierarchy = true;
+
+    public bool ActiveSelf => _localActive;
+    public bool ActiveInHierarchy => _activeInHierarchy;
+
+    private bool _markForDestroy = false;
+    public bool IsDestroyed { get; private set; } = false;
+
+    public readonly Transform Transform;
 
     internal GameObject()
     {
         Transform = new Transform(this);
-        InstanceId = Guid.NewGuid();
-        _components = new TypedCollection<Component>();
     }
 
-    Guid IInstantiated.InstanceId => InstanceId;
+    // ============================================= Public Methods ===============================================
 
-    public GameObject? Parent => Transform.Parent;
-    public IEnumerable<GameObject> Children => Transform.Children;
-
-    private bool isEnabled;
-    public bool IsEnabled => isEnabled && (Parent == null || Parent.IsEnabled);
-
-    public IEnumerable<T> GetComponents<T>() where T : Component
-        => _components.GetValues<T>();
-
-    public T? GetComponent<T>() where T : Component
-        => _components.GetValue<T>();
-
-    public IEnumerable<T> GetChildrenComponents<T>() where T : Component
-    {
-        foreach (var component in GetComponents<T>())
-        {
-            yield return component;
-        }
-
-        foreach (var child in Transform.Children)
-        {
-            foreach (var component in child.GetChildrenComponents<T>())
-            {
-                yield return component;
-            }
-        }
-    }
-
-    public T? GetChildrenComponent<T>() where T : Component
-        => GetChildrenComponents<T>().FirstOrDefault();
-
-    public bool HasComponent<T>() where T : Component
-        => _components.Has<T>();
-
-    private event Action OnDestroy;
-    private event Action OnEnable;
-    private event Action OnDisable;
-    private event Action OnUpdate;
+    public void SetParent(GameObject? parent = null) => Defer(() => ApplySetParent(parent));
 
     public T AddComponent<T>() where T : Component, new()
     {
-        var component = new T();
-        component.GameObject = this;
-        _components.Add(component);
-        component.OnCreate();
-        if (component is IOnDestroy onDestroy) OnDestroy += onDestroy.OnDestroy;
-        if (component is IOnEnable onEnable) OnEnable += onEnable.OnEnable;
-        if (component is IOnDisable onDisable) OnDisable += onDisable.OnDisable;
-        if (component is IOnUpdate onUpdate) OnUpdate += onUpdate.OnUpdate;
+        var component = new T() { GameObject = this };
+        Defer(() => ApplyAddComponent(this, component));
         return component;
     }
 
-    public void RemoveComponent(Component component)
+    public void SetActive(bool active) => _localActive = active;
+
+    public void Destroy() => _markForDestroy = true;
+
+    // ============================================= Private Methods ===============================================
+
+    private void ApplySetParent(GameObject? parent = null)
     {
-        component.OnDestroy();
-        if (component is IOnDestroy onDestroy) OnDestroy -= onDestroy.OnDestroy;
-        if (component is IOnEnable onEnable) OnEnable -= onEnable.OnEnable;
-        if (component is IOnDisable onDisable) OnDisable -= onDisable.OnDisable;
-        if (component is IOnUpdate onUpdate) OnUpdate -= onUpdate.OnUpdate;
-        _components.Remove(component);
+        if (parent != _parent) return;
+
+        if (_parent != null)
+        {
+            _parent._children.Remove(this);
+            if (parent == null)
+                _rootObjects.Add(this);
+        }
+        if (parent != null)
+        {
+            parent._children.Add(this);
+            if (_parent == null)
+                _rootObjects.Remove(this);
+        }
+
+        _parent = parent;
     }
 
-    internal void Update()
+    private void ApplyRemoveObject()
     {
-        OnUpdate?.Invoke();
+        if (_parent == null)
+            _rootObjects.Remove(this);
+        else
+            _parent._children.Remove(this);
+        MarkAsDestroyed();
+        foreach (var component in _components)
+            ApplyRemoveComponent(component);
+        _children.Clear();
+        _components.Clear();
+        _parent = null;
     }
 
-    public void Enable()
+    private void MarkAsDestroyed()
     {
-        if (IsEnabled) return;
-
-        isEnabled = true;
-        OnEnable?.Invoke();
-        foreach (var child in Transform.Children)
-            child.OnEnable?.Invoke();
-    }
-
-    public void Disable()
-    {
-        if (!IsEnabled) return;
-
-        isEnabled = false;
-        OnDisable?.Invoke();
-        foreach (var child in Transform.Children)
-            child.OnDisable?.Invoke();
-    }
-
-    public void Destroy()
-    {
-        OnDestroy?.Invoke();
-        SceneManager.RemoveObject(this);
+        IsDestroyed = true;
+        foreach (var component in _components)
+            component.IsDestroyed = true;
+        foreach (var child in _children)
+            child.MarkAsDestroyed();
     }
 }

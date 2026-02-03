@@ -3,7 +3,7 @@ using Veldrid;
 
 namespace SpirEngine;
 
-public static class Input
+public class Input : ISystem
 {
     private static readonly HashSet<Key> _keysDown = [];
     private static readonly HashSet<Key> _keysReleased = [];
@@ -19,7 +19,7 @@ public static class Input
     private static Vector2 _mousePosition;
     private static Vector2 _mousePositionDelta;
 
-    internal static void Update(InputSnapshot snapshot)
+    public void Update()
     {
         _keysReleased.Clear();
         _keysPressed.Clear();
@@ -28,7 +28,7 @@ public static class Input
         _isAlt = false;
         _isShift = false;
 
-        foreach (var e in snapshot.KeyEvents)
+        foreach (var e in App.InputSnapshot.KeyEvents)
         {
             if (e.Down)
             {
@@ -47,7 +47,7 @@ public static class Input
 
         _mouseReleased.Clear();
         _mousePressed.Clear();
-        foreach (var e in snapshot.MouseEvents)
+        foreach (var e in App.InputSnapshot.MouseEvents)
         {
             if (e.Down)
             {
@@ -61,9 +61,9 @@ public static class Input
             }
         }
 
-        _mouseWheelDelta = snapshot.WheelDelta;
-        _mousePositionDelta = snapshot.MousePosition - _mousePosition;
-        _mousePosition = snapshot.MousePosition;
+        _mouseWheelDelta = App.InputSnapshot.WheelDelta;
+        _mousePositionDelta = App.InputSnapshot.MousePosition - _mousePosition;
+        _mousePosition = App.InputSnapshot.MousePosition;
     }
 
     public static bool IsKeyPressed(Key key) => _keysPressed.Contains(key);
@@ -81,4 +81,7 @@ public static class Input
     public static float MouseWheelDelta => _mouseWheelDelta;
     public static Vector2 MousePosition => _mousePosition;
     public static Vector2 MouseDelta => _mousePositionDelta;
+
+    public void Initialize() { }
+    public void Render() { }
 }

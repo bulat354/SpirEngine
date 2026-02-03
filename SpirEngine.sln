@@ -1,9 +1,11 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.36623.8 d17.14
+VisualStudioVersion = 17.14.36623.8
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpirEngine", "SpirEngine\SpirEngine.csproj", "{CC6C7EE4-3C27-4341-971C-B7AF8A00CE78}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Game", "Game\Game.csproj", "{60DFAF99-DF3D-4DB7-893E-65FD813F5FE5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpirEngine", "SpirEngine\SpirEngine.csproj", "{BE54F737-987A-F2BD-DD8A-451B72E7C878}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -11,10 +13,14 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{CC6C7EE4-3C27-4341-971C-B7AF8A00CE78}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{CC6C7EE4-3C27-4341-971C-B7AF8A00CE78}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{CC6C7EE4-3C27-4341-971C-B7AF8A00CE78}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{CC6C7EE4-3C27-4341-971C-B7AF8A00CE78}.Release|Any CPU.Build.0 = Release|Any CPU
+		{60DFAF99-DF3D-4DB7-893E-65FD813F5FE5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{60DFAF99-DF3D-4DB7-893E-65FD813F5FE5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{60DFAF99-DF3D-4DB7-893E-65FD813F5FE5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{60DFAF99-DF3D-4DB7-893E-65FD813F5FE5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BE54F737-987A-F2BD-DD8A-451B72E7C878}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BE54F737-987A-F2BD-DD8A-451B72E7C878}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BE54F737-987A-F2BD-DD8A-451B72E7C878}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BE54F737-987A-F2BD-DD8A-451B72E7C878}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

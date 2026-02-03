@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Veldrid;
+﻿using Veldrid;
 
-namespace SpirEngine
+namespace SpirEngine.Extensions
 {
     public static class GraphicsDeviceExtensions
     {

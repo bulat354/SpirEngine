@@ -1,6 +1,6 @@
 ﻿using System.Numerics;
 
-namespace SpirEngine.Utils;
+namespace SpirEngine.Extensions;
 
 internal static class BinaryStreamExtensions
 {
