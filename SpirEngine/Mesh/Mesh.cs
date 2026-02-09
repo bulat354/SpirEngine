@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using Vortice.Mathematics;
 
 namespace SpirEngine.Mesh;
 
@@ -7,7 +8,7 @@ public class Mesh
     private const int __lifetimeInSeconds = 60;
 
     private Vector3[] _vertices;
-    private uint[] _indices;
+    private UInt3[] _indices;
 
     private int uses;
     private float _remainedLifetime = __lifetimeInSeconds;
@@ -16,7 +17,7 @@ public class Mesh
     internal bool isLoaded { get; private set; } = false;
     internal readonly string meshPath = null;
 
-    internal Mesh(Vector3[] vertices, uint[] indices)
+    internal Mesh(Vector3[] vertices, UInt3[] indices)
     {
         isLoaded = true;
         _vertices = vertices;
@@ -50,7 +51,7 @@ public class Mesh
         }
     }
 
-    internal void Load(Vector3[] vertices, uint[] indices)
+    internal void Load(Vector3[] vertices, UInt3[] indices)
     {
         isLoaded = true;
         _vertices = vertices;
@@ -60,7 +61,7 @@ public class Mesh
     internal int VerticesCount => _vertices.Length;
     internal int IndicesCount => _indices.Length;
 
-    internal void CopyTo(Vector3[] vertices, uint[] indices, ref uint verticesOffset, ref uint indicesOffset)
+    internal void CopyTo(Vector4[] vertices, UInt4[] indices, ref uint verticesOffset, ref uint indicesOffset)
     {
         if (!isLoaded)
             throw new InvalidOperationException("Mesh isn't loaded");
@@ -68,10 +69,14 @@ public class Mesh
         indexOffset = indicesOffset;
         for (var i = 0; i < _indices.Length; i++)
         {
-            indices[indicesOffset++] = _indices[i] + verticesOffset;
+            var t = _indices[i];
+            indices[indicesOffset++] = new(t.X + verticesOffset, t.Y + verticesOffset, t.Z + verticesOffset, 0);
         }
 
-        _vertices.CopyTo(vertices, verticesOffset);
-        verticesOffset += (uint)vertices.Length;
+        for (var i = 0; i < _vertices.Length; i++)
+        {
+            var t = _vertices[i];
+            vertices[verticesOffset++] = new(t, 0);
+        }
     }
 }

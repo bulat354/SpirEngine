@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using SpirEngine.Extensions;
+using System.Numerics;
 
 namespace SpirEngine;
 
@@ -43,6 +44,13 @@ public sealed class Transform
 
     private Vector3 scale = Vector3.One;
     public Vector3 Scale { get => scale; set { scale = value; MarkDirty(); } }
+
+    public Vector3 Forward  => Vector3.UnitZ.Transformed(Rotation);
+    public Vector3 Left     => Vector3.UnitX.Transformed(Rotation);
+    public Vector3 Up       => Vector3.UnitY.Transformed(Rotation);
+    public Vector3 Backward => -Forward;
+    public Vector3 Right    => -Left;
+    public Vector3 Down     => -Up;
 
     internal bool isDirty { get; private set; }
     internal void MarkDirty()

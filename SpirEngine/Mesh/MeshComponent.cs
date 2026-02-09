@@ -3,7 +3,7 @@
 public sealed class MeshComponent : Component
 {
     private Mesh? _mesh;
-    public Mesh? Mesh { get => _mesh; set => SetMesh(_mesh); }
+    public Mesh? Mesh { get => _mesh; set => SetMesh(value); }
 
     private void SetMesh(Mesh? mesh)
     {

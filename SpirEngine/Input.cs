@@ -64,6 +64,17 @@ public class Input : ISystem
         _mouseWheelDelta = App.InputSnapshot.WheelDelta;
         _mousePositionDelta = App.InputSnapshot.MousePosition - _mousePosition;
         _mousePosition = App.InputSnapshot.MousePosition;
+
+        if (IsKeyPressed(Key.I))
+        {
+            Console.WriteLine("[DEBUG]\t[INPUT]\tInput data:");
+            Console.WriteLine($"MouseDelta: {_mousePositionDelta};");
+        }
+    }
+
+    internal static void ResetMousePosition(Vector2 mousePosition)
+    {
+        _mousePosition = mousePosition;
     }
 
     public static bool IsKeyPressed(Key key) => _keysPressed.Contains(key);

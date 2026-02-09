@@ -1,11 +1,12 @@
 ﻿using SpirEngine.Mesh.Loaders;
 using System.Numerics;
+using Vortice.Mathematics;
 
 namespace SpirEngine.Mesh;
 
 public interface IMeshLoader
 {
-    void Load(string path, out Vector3[] vertices, out uint[] indices);
+    void Load(string path, out Vector3[] vertices, out UInt3[] indices);
 }
 
 public static class MeshLoader
@@ -14,7 +15,7 @@ public static class MeshLoader
 
     public static void AddLoader(string fileExtension, IMeshLoader loader) => _meshLoaders.Add(fileExtension, loader);
 
-    public static void LoadMesh(Mesh mesh)
+    internal static void LoadMesh(Mesh mesh)
     {
         if (mesh.isLoaded) return;
 

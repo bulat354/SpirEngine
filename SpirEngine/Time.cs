@@ -2,7 +2,7 @@
 
 namespace SpirEngine;
 
-public class Time : ISystem
+public static class Time
 {
     /// <summary>
     /// Unscaled time in seconds since the last frame
@@ -28,14 +28,11 @@ public class Time : ISystem
         _previousTime = _stopwatch.Elapsed.TotalSeconds;
     }
 
-    public void Update()
+    public static void Update()
     {
         var currentTime = _stopwatch.Elapsed.TotalSeconds;
         UnscaledDeltaTime = (float)(currentTime - _previousTime);
         DeltaTime = UnscaledDeltaTime * TimeScale;
         _previousTime = currentTime;
     }
-
-    public void Initialize() { }
-    public void Render() { }
 }

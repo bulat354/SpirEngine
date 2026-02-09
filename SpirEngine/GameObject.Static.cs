@@ -1,4 +1,5 @@
 ﻿using SpirEngine.Extensions;
+using SpirEngine.Profiling;
 using System.Collections.Concurrent;
 
 namespace SpirEngine;
@@ -16,34 +17,55 @@ public sealed partial class GameObject
     internal static void Update()
     {
         // Components lifecycle
+        Profiler.Begin("GameObject.OnCreate");
         Parallel.ForEach(_allComponents.Values, components => components
             .Where(c => !c.f_onCreateCalled)
             .ForEach(c => c.InvokeOnCreate()));
+        Profiler.End("GameObject.OnCreate");
+
+        Profiler.Begin("GameObject.OnDestroy");
         Parallel.ForEach(_allComponents.Values, components => components
             .Where(c => c._markForDestroy)
             .ForEach(c => c.OnDestroy()));
+        Profiler.End("GameObject.OnDestroy");
+
+        Profiler.Begin("GameObject.OnStart");
         Parallel.ForEach(_allComponents.Values, components => components
             .Where(c => !c._markForDestroy && c.ActiveInHierarchy && !c.f_onStartCalled)
             .ForEach(c => c.InvokeOnStart()));
+        Profiler.End("GameObject.OnStart");
+
+        Profiler.Begin("GameObject.OnEnable");
         Parallel.ForEach(_allComponents.Values, components => components
             .Where(c => !c._markForDestroy && c.ActiveInHierarchy && !c.f_onEnableCalled)
             .ForEach(c => c.InvokeOnEnable()));
+        Profiler.End("GameObject.OnEnable");
+
+        Profiler.Begin("GameObject.OnDisable");
         Parallel.ForEach(_allComponents.Values, components => components
             .Where(c => !c._markForDestroy && !c.ActiveInHierarchy && !c.f_onDisableCalled)
             .ForEach(c => c.InvokeOnDisable()));
+        Profiler.End("GameObject.OnDisable");
+
+        Profiler.Begin("GameObject.OnUpdate");
         Parallel.ForEach(_allComponents.Values, components => components
             .Where(c => !c._markForDestroy && c.ActiveInHierarchy)
             .ForEach(c => c.OnUpdate()));
+        Profiler.End("GameObject.OnUpdate");
 
         // Update objects and components active and destroyed status
+        Profiler.Begin("GameObject.SyncHierarchyStatuses");
         Parallel.ForEach(_rootObjects, g => SyncHierarchyStatuses(g));
+        Profiler.End("GameObject.SyncHierarchyStatuses");
 
         // Sync operations (work with tree)
+        Profiler.Begin("GameObject.SyncActions");
         while (_syncActions.TryDequeue(out var action))
         {
             if (action == null) continue;
             action();
         }
+        Profiler.End("GameObject.SyncActions");
     }
 
     private static void SyncHierarchyStatuses(GameObject gameObject, bool activeChanged = false)

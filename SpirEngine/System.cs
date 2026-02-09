@@ -1,16 +1,36 @@
-﻿using System.Diagnostics;
+﻿using SpirEngine.Profiling;
+using System.Diagnostics;
 using System.Text;
 
 namespace SpirEngine;
 
 public interface ISystem
 {
+    /// <summary>
+    /// Executes when graphics pipeline initializing. Dont use or reference any other systems at this point
+    /// </summary>
     void Initialize();
+
+    /// <summary>
+    /// Executes every frame before frame render
+    /// </summary>
     void Update();
+    
+    /// <summary>
+    /// Executes on render main graphics pipeline and before draw call
+    /// </summary>
     void Render();
 }
 
-public static class System
+public interface IExternalSystem : ISystem
+{
+    /// <summary>
+    /// Executes after all initializations completed and before first frame
+    /// </summary>
+    void Start();
+}
+
+internal static class System
 {
     private static List<ISystem> _systems = new();
     private static bool _initialized = false;
@@ -23,25 +43,10 @@ public static class System
         _systems.Add(system);
     }
 
-    private static bool _debugMode = false;
-    private static Stopwatch _stopwatch;
-    private static double _previousTimeForFrame;
-    private static double _previousTime;
-    private static int _frame = 0;
-    private static double[] _sumTime;
-
-    internal static void Initialize(bool debugMode)
+    public static void Initialize(bool debugMode)
     {
         if (_initialized)
             throw new InvalidOperationException("Systems already initialized");
-
-        _debugMode = debugMode;
-        if (debugMode)
-        {
-            _stopwatch = Stopwatch.StartNew();
-            _previousTime = _stopwatch.Elapsed.TotalMilliseconds;
-            _sumTime = new double[_systems.Count];
-        }
 
         foreach (var system in _systems)
         {
@@ -50,71 +55,36 @@ public static class System
         _initialized = true;
     }
 
-    internal static void Update()
-    {
-        UpdateTime();
-
-        for (int i = 0; i < _systems.Count; i++)
-        {
-            _systems[i].Update();
-            UpdateTime(i);
-        }
-    }
-
-    internal static void Render()
+    public static void Start()
     {
         foreach (var system in _systems)
-            system.Render();
+            if (system is IExternalSystem externalSystem)
+                externalSystem.Start();
     }
 
-    private static void UpdateTime()
+    public static void Update()
     {
-        if (!_debugMode) return;
-
-        var currentTime = _stopwatch.Elapsed.TotalMilliseconds;
-        if (currentTime - _previousTime >= 1)
+        foreach (var system in _systems)
         {
-            _frame = 0;
-            Console.WriteLine();
-            Console.WriteLine("[DEBUG]\t[SYSTEM]\tFrame time for each system:");
-            var namesLine = new StringBuilder("//  ");
-            var timesLine = new StringBuilder("//  ");
-            for (int i = 0; i < _sumTime.Length; i++)
-            {
-                var name = _systems[i].GetType().Name;
-                var time = (_sumTime[i] / _frame).ToString("D2");
-                var requiredLength = int.Max(name.Length, time.Length) + 2;
-
-                namesLine.Append(name);
-                namesLine.Append(new string('-', requiredLength - name.Length));
-                namesLine.Append("//  ");
-
-                timesLine.Append(time);
-                timesLine.Append(new string('-', requiredLength - time.Length));
-                timesLine.Append("//  ");
-
-                _sumTime[i] = 0;
-            }
-            Console.WriteLine(namesLine);
-            Console.WriteLine(timesLine);
-            Console.WriteLine();
-            _previousTime = currentTime;
+            var name = system.GetType().Name + ".Update";
+            Profiler.Begin(name);
+            system.Update();
+            Profiler.End(name);
         }
-        _previousTimeForFrame = currentTime;
-        _frame++;
     }
 
-    private static void UpdateTime(int systemIndex)
+    public static void Render()
     {
-        if (!_debugMode) return;
-
-        var currentTime = _stopwatch.Elapsed.TotalMilliseconds;
-        var deltaTime = currentTime - _previousTimeForFrame;
-        _sumTime[systemIndex] += deltaTime;
-        _previousTimeForFrame = currentTime;
+        foreach (var system in _systems)
+        {
+            var name = system.GetType().Name + ".Render";
+            Profiler.Begin(name);
+            system.Render();
+            Profiler.End(name);
+        }
     }
 
-    internal static void Dispose()
+    public static void Dispose()
     {
         foreach (var system in _systems)
         {

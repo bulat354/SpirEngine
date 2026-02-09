@@ -46,6 +46,11 @@ public sealed partial class GameObject : IDestroyable
 
     public void Destroy() => _markForDestroy = true;
 
+    public T? GetComponent<T>() where T : Component => GetComponentInternal<T>();
+    public T? GetChildrenComponent<T>() where T : Component => GetChildrenComponentInternal<T>();
+    public List<T> GetComponents<T>() where T : Component => GetComponentsListInternal<T>();
+    public List<T> GetChildrenComponents<T>() where T : Component => GetChildrenComponentsListInternal<T>();
+
     // ============================================= Private Methods ===============================================
 
     private void ApplySetParent(GameObject? parent = null)
@@ -89,5 +94,28 @@ public sealed partial class GameObject : IDestroyable
             component.IsDestroyed = true;
         foreach (var child in _children)
             child.MarkAsDestroyed();
+    }
+
+    private IEnumerable<T> GetComponentsInternal<T>() where T : Component
+        => _components.OfType<T>();
+    private List<T> GetComponentsListInternal<T>() where T : Component
+        => GetComponentsInternal<T>().ToList();
+    private IEnumerable<T> GetChildrenComponentsInternal<T>() where T : Component
+        => GetComponentsInternal<T>().Concat(_children.SelectMany(c => c.GetChildrenComponentsInternal<T>()));
+    private List<T> GetChildrenComponentsListInternal<T>() where T : Component
+        => GetChildrenComponentsInternal<T>().ToList();
+
+    private T? GetComponentInternal<T>() where T : Component
+        => _components.OfType<T>().FirstOrDefault();
+    private T? GetChildrenComponentInternal<T>() where T : Component
+    {
+        var result = GetComponentInternal<T>();
+        if (result != null) return result;
+        foreach (var child in _children)
+        {
+            result = child.GetChildrenComponentInternal<T>();
+            if (result != null) return result;
+        }
+        return null;
     }
 }

@@ -25,6 +25,11 @@ public abstract class Component : IDestroyable
 
     public static void Defer(Action action) => GameObject.Defer(action);
 
+    public T? GetComponent<T>() where T : Component => GameObject.GetComponent<T>();
+    public T? GetChildrenComponent<T>() where T : Component => GameObject.GetChildrenComponent<T>();
+    public List<T> GetComponents<T>() where T : Component => GameObject.GetComponents<T>();
+    public List<T> GetChildrenComponents<T>() where T : Component => GameObject.GetChildrenComponents<T>();
+
     internal bool f_onCreateCalled = false;
     public virtual void OnCreate() { }
     public virtual void OnDestroy() { }

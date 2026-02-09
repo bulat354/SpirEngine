@@ -1,5 +1,5 @@
-﻿using SpirEngine.Rendering;
-using System.Buffers;
+﻿using SpirEngine.Extensions;
+using SpirEngine.Rendering;
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -10,8 +10,8 @@ internal class MeshObjects : ISystem
     private static readonly List<MeshComponent> _meshes = new();
     private static MeshObjectStruct[] _structs;
 
-    private static ShaderBuffer _buffer;
-    private static ShaderBuffer _countBuffer;
+    private static StructuredShaderBuffer<MeshObjectStruct> _buffer;
+    private static BufferProperty<int> _countBuffer;
 
     internal static void Add(MeshComponent component) 
         => _meshes.Add(component);
@@ -21,8 +21,9 @@ internal class MeshObjects : ISystem
 
     public void Initialize()
     {
-        _buffer = ShaderBuffer.BuildStructured<MeshObjectStruct>("MeshObjects", 256, 1);
-        _countBuffer = ShaderBuffer.BuildUniform<int>("MeshObjectsCount", 2);
+        _buffer = new StructuredShaderBuffer<MeshObjectStruct>("MeshObjects", 256);
+        _countBuffer = App.AddFrameDataProperty<int>();
+        App.AddBuffer(_buffer, 2, 0);
     }
 
     public void Update()
@@ -50,16 +51,16 @@ internal class MeshObjects : ISystem
             var @struct = _structs[i];
             var dirty = mesh.Transform.isDirty ||
                         @struct.Id != mesh.Id ||
-                        @struct.MeshIndicesOffset != mesh.Mesh.indexOffset ||
-                        @struct.MeshIndicesCount != mesh.Mesh.IndicesCount;
+                        @struct.MeshTriangleIndex != mesh.Mesh.indexOffset ||
+                        @struct.MeshTrianglesCount != (uint)mesh.Mesh.IndicesCount;
 
             if (dirty)
             {
                 _structs[i] = new MeshObjectStruct
                 {
                     Id = mesh.Id,
-                    MeshIndicesCount = (uint)mesh.Mesh.IndicesCount,
-                    MeshIndicesOffset = mesh.Mesh.indexOffset,
+                    MeshTrianglesCount = (uint)mesh.Mesh.IndicesCount,
+                    MeshTriangleIndex = mesh.Mesh.indexOffset,
                     ObjectToWorldMatrix = mesh.Transform.ObjectToWorldMatrix,
                     WorldToObjectMatrix = mesh.Transform.WorldToObjectMatrix,
                 };
@@ -67,7 +68,7 @@ internal class MeshObjects : ISystem
             }
             else if (startIndex < i)
             {
-                _buffer.WriteData(new ReadOnlySpan<MeshObjectStruct>(_structs, startIndex, i - startIndex), (uint)startIndex);
+                _buffer.WriteData(_structs.ToSpan(startIndex, i - startIndex), (uint)startIndex);
                 startIndex = int.MaxValue;
             }
             i++;
@@ -87,8 +88,8 @@ internal struct MeshObjectStruct
     public Matrix4x4 ObjectToWorldMatrix;
     public Matrix4x4 WorldToObjectMatrix;
 
-    public uint MeshIndicesOffset;
-    public uint MeshIndicesCount;
+    public uint MeshTriangleIndex;
+    public uint MeshTrianglesCount;
 
     public long Id;
 }
